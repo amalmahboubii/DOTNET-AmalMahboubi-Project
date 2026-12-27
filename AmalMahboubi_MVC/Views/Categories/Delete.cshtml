@@ -1,0 +1,19 @@
+﻿@model AmalMahboubi_MVC.Models.Category
+
+<h2>Supprimer une catégorie</h2>
+
+<p>Voulez-vous supprimer cette catégorie ?</p>
+
+<p>Nom : @Model.Name</p>
+
+<form asp-action="DeleteConfirmed" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <button type="submit" class="btn btn-danger">
+        Supprimer
+    </button>
+
+    <a asp-action="Index">Annuler</a>
+
+</form>

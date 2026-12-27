@@ -1,0 +1,25 @@
+﻿@model AmalMahboubi_MVC.Models.Supplier
+
+<h2>Ajouter un fournisseur</h2>
+
+<form asp-action="Create" method="post">
+
+    <label>Nom</label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name"></span>
+
+    <label>Téléphone</label>
+    <input asp-for="Phone" class="form-control" />
+
+    <label>Email</label>
+    <input asp-for="Email" type="email" class="form-control" />
+
+    <br />
+
+    <button type="submit" class="btn btn-success">
+        Ajouter
+    </button>
+
+    <a asp-action="Index">Retour</a>
+
+</form>

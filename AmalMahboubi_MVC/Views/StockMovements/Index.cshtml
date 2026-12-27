@@ -1,0 +1,30 @@
+﻿@model IEnumerable<AmalMahboubi_MVC.Models.StockMovement>
+
+<h2>Historique des mouvements de stock</h2>
+
+<a asp-action="Create" class="btn btn-success mb-3">
+    Nouveau mouvement
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Type</th>
+            <th>Quantité</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var movement in Model)
+        {
+            <tr>
+                <td>@movement.Product?.Name</td>
+                <td>@movement.Type</td>
+                <td>@movement.Quantity</td>
+                <td>@movement.Date.ToString("dd/MM/yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>

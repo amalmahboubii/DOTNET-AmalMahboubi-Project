@@ -1,0 +1,50 @@
+﻿@model IEnumerable<AmalMahboubi_MVC.Models.Product>
+
+@{
+    ViewData["Title"] = "Gestion des produits";
+}
+
+<h2>Liste des produits</h2>
+
+<a asp-action="Create" class="btn btn-success mb-3">
+    Ajouter un produit
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Prix (DH)</th>
+            <th>Quantité</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var product in Model)
+        {
+            <tr>
+                <td>@product.Id</td>
+                <td>@product.Name</td>
+                <td>@product.Category</td>
+                <td>@product.Price</td>
+                <td>@product.Quantity</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@product.Id"
+                       class="btn btn-warning">
+                        Modifier
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@product.Id"
+                       class="btn btn-danger">
+                        Supprimer
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

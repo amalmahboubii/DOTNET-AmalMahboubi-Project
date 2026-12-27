@@ -1,0 +1,19 @@
+﻿@model AmalMahboubi_MVC.Models.Category
+
+<h2>Ajouter une catégorie</h2>
+
+<form asp-action="Create" method="post">
+
+    <label>Nom de la catégorie</label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name"></span>
+
+    <br />
+
+    <button type="submit" class="btn btn-success">
+        Ajouter
+    </button>
+
+    <a asp-action="Index">Retour</a>
+
+</form>

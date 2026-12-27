@@ -1,0 +1,22 @@
+﻿@model AmalMahboubi_MVC.Models.Product
+
+<h2>Supprimer un produit</h2>
+
+<p>Voulez-vous supprimer ce produit ?</p>
+
+<p>Nom : @Model.Name</p>
+<p>Catégorie : @Model.Category</p>
+<p>Prix : @Model.Price DH</p>
+<p>Quantité : @Model.Quantity</p>
+
+<form asp-action="DeleteConfirmed" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <button type="submit" class="btn btn-danger">
+        Supprimer
+    </button>
+
+    <a asp-action="Index">Annuler</a>
+
+</form>
