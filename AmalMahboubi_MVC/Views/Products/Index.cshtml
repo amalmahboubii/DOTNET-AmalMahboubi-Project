@@ -1,4 +1,4 @@
-﻿@model IEnumerable<AmalMahboubi_MVC.Models.Product>
+@model IEnumerable<AmalMahboubi_MVC.Models.Product>
 
 @{
     ViewData["Title"] = "Gestion des produits";
@@ -6,10 +6,22 @@
 
 <h2>Liste des produits</h2>
 
-<a asp-action="Create" class="btn btn-success mb-3">
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Create" class="btn btn-success mb-3">
     Ajouter un produit
 </a>
+}
 
+<form asp-action="Index" method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-md-5"><input class="form-control" name="search" value="@ViewBag.Search" placeholder="Nom ou catégorie" /></div>
+    <div class="col-auto form-check ms-2">
+        <input class="form-check-input" type="checkbox" name="inStockOnly" value="true" id="inStockOnly" checked="@(ViewBag.InStockOnly == true)" />
+        <label for="inStockOnly" class="form-check-label">En stock uniquement</label>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Filtrer</button></div>
+    <div class="col-auto"><a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a></div>
+</form>
 <table class="table table-bordered table-striped">
     <thead>
         <tr>
@@ -18,7 +30,7 @@
             <th>Catégorie</th>
             <th>Prix (DH)</th>
             <th>Quantité</th>
-            <th>Actions</th>
+            @if (User.IsInRole("Admin")) { <th>Actions</th> }
         </tr>
     </thead>
 
@@ -31,6 +43,8 @@
                 <td>@product.Category</td>
                 <td>@product.Price</td>
                 <td>@product.Quantity</td>
+                @if (User.IsInRole("Admin"))
+                {
                 <td>
                     <a asp-action="Edit"
                        asp-route-id="@product.Id"
@@ -44,6 +58,7 @@
                         Supprimer
                     </a>
                 </td>
+                }
             </tr>
         }
     </tbody>

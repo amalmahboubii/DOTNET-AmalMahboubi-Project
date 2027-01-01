@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace AmalMahboubi_MVC.Models
@@ -12,6 +12,7 @@ namespace AmalMahboubi_MVC.Models
         public Product? Product { get; set; }
 
         [Required]
+        [RegularExpression("Entree|Sortie", ErrorMessage = "Type de mouvement invalide.")]
         public string Type { get; set; } = "Entree";
 
         [Range(1, int.MaxValue)]

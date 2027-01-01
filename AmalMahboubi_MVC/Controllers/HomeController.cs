@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using AmalMahboubi_MVC.Data;
 using AmalMahboubi_MVC.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +7,7 @@ using System.Diagnostics;
 
 namespace AmalMahboubi_MVC.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -19,8 +21,8 @@ namespace AmalMahboubi_MVC.Controllers
         {
             ViewBag.TotalProducts = _context.Products.Count();
             ViewBag.TotalCategories = _context.Categories.Count();
-            ViewBag.TotalSuppliers = _context.Suppliers.Count();
-            ViewBag.TotalStock = _context.Products.Sum(p => p.Quantity);
+            ViewBag.TotalSuppliers = User.IsInRole("Admin") ? _context.Suppliers.Count() : (int?)null;
+            ViewBag.TotalStock = _context.Products.Sum(p => (long)p.Quantity);
 
             ViewBag.RecentMovements = _context.StockMovements
                 .Include(m => m.Product)
@@ -31,11 +33,13 @@ namespace AmalMahboubi_MVC.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         public IActionResult Privacy()
         {
             return View();
         }
 
+        [AllowAnonymous]
         public IActionResult Error()
         {
             return View(new ErrorViewModel

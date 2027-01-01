@@ -1,4 +1,4 @@
-﻿@{
+@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
 }
 
@@ -7,7 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gestion de stock</title>
+    <title>@(ViewData["Title"] ?? "Gestion de stock") - SmartStock</title>
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
@@ -125,42 +125,40 @@
 
     <aside class="sidebar">
 
-        <div class="brand">Gestion de stock</div>
-
-        <a asp-controller="Home" asp-action="Index"
-           class="@(controller == "Home" ? "active" : "")">
-            <span class="symbol">▦</span>
-            Tableau de bord
-        </a>
-
-        <a asp-controller="Products" asp-action="Index"
-           class="@(controller == "Products" ? "active" : "")">
-            <span class="symbol">□</span>
-            Produits
-        </a>
-
-        <a asp-controller="Categories" asp-action="Index"
-           class="@(controller == "Categories" ? "active" : "")">
-            <span class="symbol">⊞</span>
-            Catégories
-        </a>
-
-        <a asp-controller="Suppliers" asp-action="Index"
-           class="@(controller == "Suppliers" ? "active" : "")">
-            <span class="symbol">◎</span>
-            Fournisseurs
-        </a>
-
-        <a asp-controller="StockMovements" asp-action="Index"
-           class="@(controller == "StockMovements" ? "active" : "")">
-            <span class="symbol">⇄</span>
-            Mouvements de stock
-        </a>
+        <div class="brand">SmartStock</div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Home" asp-action="Index" class="@(controller == "Home" ? "active" : "")"><span class="symbol">▦</span>Tableau de bord</a>
+            <a asp-controller="Products" asp-action="Index" class="@(controller == "Products" ? "active" : "")"><span class="symbol">□</span>Produits</a>
+            <a asp-controller="Categories" asp-action="Index" class="@(controller == "Categories" ? "active" : "")"><span class="symbol">⊞</span>Catégories</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Suppliers" asp-action="Index" class="@(controller == "Suppliers" ? "active" : "")"><span class="symbol">◎</span>Fournisseurs</a>
+                <a asp-controller="Clients" asp-action="Index" class="@(controller == "Clients" ? "active" : "")"><span class="symbol">♧</span>Clients</a>
+            }
+            <a asp-controller="StockMovements" asp-action="Index" class="@(controller == "StockMovements" ? "active" : "")"><span class="symbol">⇄</span>Mouvements de stock</a>
+            <div class="text-white px-2 mt-4 mb-2" style="overflow-wrap:anywhere;">
+                <small>@User.Identity?.Name</small>
+                <div class="badge bg-secondary">@(User.IsInRole("Admin") ? "Admin" : "User")</div>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-outline-light w-100">Déconnexion</button>
+            </form>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login">Connexion</a>
+        }
+        <a asp-controller="Home" asp-action="Privacy">À propos</a>
 
     </aside>
 
     <main class="workspace">
         <div class="panel">
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-warning">@error</div>
+            }
             @RenderBody()
         </div>
     </main>

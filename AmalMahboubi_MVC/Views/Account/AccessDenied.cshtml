@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Accès refusé";
+}
+<div class="mx-auto" style="max-width: 460px;">
+    <h1 class="h3">Accès refusé</h1>
+    <p>Cette opération est réservée aux administrateurs.</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour au tableau de bord</a>
+    }
+    else
+    {
+        <a asp-action="Login" class="btn btn-primary">Se connecter</a>
+    }
+</div>

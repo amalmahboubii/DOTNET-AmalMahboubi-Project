@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using AmalMahboubi_MVC.Data;
@@ -6,6 +7,7 @@ using AmalMahboubi_MVC.Models;
 
 namespace AmalMahboubi_MVC.Controllers
 {
+    [Authorize]
     public class StockMovementsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -24,6 +26,7 @@ namespace AmalMahboubi_MVC.Controllers
             return View(movements);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Create()
         {
@@ -33,9 +36,10 @@ namespace AmalMahboubi_MVC.Controllers
             return View();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(StockMovement movement)
+        public IActionResult Create([Bind("ProductId,Type,Quantity")] StockMovement movement)
         {
             var product = _context.Products.Find(movement.ProductId);
 
@@ -48,11 +52,15 @@ namespace AmalMahboubi_MVC.Controllers
             {
                 ModelState.AddModelError("Quantity", "Stock insuffisant.");
             }
-            else
+            else if (movement.Type == "Entree" && product.Quantity > int.MaxValue - movement.Quantity)
+            {
+                ModelState.AddModelError("Quantity", "Quantité trop élevée.");
+            }
+            else if (ModelState.IsValid)
             {
                 if (movement.Type == "Entree")
                     product.Quantity += movement.Quantity;
-                else
+                else if (movement.Type == "Sortie")
                     product.Quantity -= movement.Quantity;
 
                 movement.Date = DateTime.Now;

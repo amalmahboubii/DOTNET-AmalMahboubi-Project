@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using AmalMahboubi_MVC.Data;
 using AmalMahboubi_MVC.Models;
 
 namespace AmalMahboubi_MVC.Controllers
 {
+    [Authorize]
     public class CategoriesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -18,12 +20,14 @@ namespace AmalMahboubi_MVC.Controllers
             var categories = _context.Categories.ToList();
             return View(categories);
         }
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Create(Category category)
@@ -38,6 +42,7 @@ namespace AmalMahboubi_MVC.Controllers
 
             return View(category);
         }
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Edit(int id)
         {
@@ -51,6 +56,7 @@ namespace AmalMahboubi_MVC.Controllers
             return View(category);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(Category category)
@@ -65,6 +71,7 @@ namespace AmalMahboubi_MVC.Controllers
 
             return View(category);
         }
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Delete(int id)
         {
@@ -78,6 +85,7 @@ namespace AmalMahboubi_MVC.Controllers
             return View(category);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult DeleteConfirmed(int id)
@@ -86,6 +94,12 @@ namespace AmalMahboubi_MVC.Controllers
 
             if (category != null)
             {
+                if (_context.Products.Any(p => p.CategoryId == id))
+                {
+                    TempData["Error"] = "Cette catégorie est utilisée par des produits.";
+                    return RedirectToAction("Index");
+                }
+
                 _context.Categories.Remove(category);
                 _context.SaveChanges();
             }

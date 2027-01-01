@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using AmalMahboubi_MVC.Data;
 using AmalMahboubi_MVC.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace AmalMahboubi_MVC.Controllers
 {
+    [Authorize]
     public class ProductsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -15,13 +17,26 @@ namespace AmalMahboubi_MVC.Controllers
         }
 
         // Afficher les produits
-        public IActionResult Index()
+        [HttpGet]
+        public IActionResult Index(string? search, bool inStockOnly = false)
         {
-            var products = _context.Products.ToList();
+            var query = _context.Products.AsQueryable();
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                query = query.Where(p => p.Name.Contains(term) || p.Category.Contains(term));
+            }
+            if (inStockOnly)
+                query = query.Where(p => p.Quantity > 0);
+
+            ViewBag.Search = search;
+            ViewBag.InStockOnly = inStockOnly;
+            var products = query.OrderBy(p => p.Name).ToList();
             return View(products);
         }
 
         // Afficher le formulaire d'ajout
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Create()
         {
@@ -32,9 +47,10 @@ namespace AmalMahboubi_MVC.Controllers
         }
 
         // Ajouter un produit
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Product product)
+        public IActionResult Create([Bind("Name,CategoryId,Price,Quantity")] Product product)
         {
             var category = _context.Categories.Find(product.CategoryId);
 
@@ -64,6 +80,7 @@ namespace AmalMahboubi_MVC.Controllers
         }
 
         // Afficher le formulaire de modification
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Edit(int id)
         {
@@ -82,9 +99,10 @@ namespace AmalMahboubi_MVC.Controllers
         }
 
         // Modifier un produit
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(Product product)
+        public IActionResult Edit([Bind("Id,Name,CategoryId,Price,Quantity")] Product product)
         {
             var category = _context.Categories.Find(product.CategoryId);
 
@@ -126,6 +144,7 @@ namespace AmalMahboubi_MVC.Controllers
         }
 
         // Afficher la confirmation de suppression
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Delete(int id)
         {
@@ -140,6 +159,7 @@ namespace AmalMahboubi_MVC.Controllers
         }
 
         // Supprimer un produit
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult DeleteConfirmed(int id)
@@ -148,6 +168,12 @@ namespace AmalMahboubi_MVC.Controllers
 
             if (product != null)
             {
+                if (_context.StockMovements.Any(m => m.ProductId == id))
+                {
+                    TempData["Error"] = "Impossible de supprimer un produit ayant un historique de mouvements.";
+                    return RedirectToAction("Index");
+                }
+
                 _context.Products.Remove(product);
                 _context.SaveChanges();
             }

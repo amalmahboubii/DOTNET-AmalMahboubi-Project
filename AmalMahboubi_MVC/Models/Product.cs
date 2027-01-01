@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace AmalMahboubi_MVC.Models
 {
@@ -12,8 +12,10 @@ namespace AmalMahboubi_MVC.Models
 
         public string Category { get; set; } = string.Empty;
 
+        [Range(typeof(decimal), "0", "9999999999999999.99", ErrorMessage = "Le prix doit être positif ou nul.")]
         public decimal Price { get; set; }
 
+        [Range(0, int.MaxValue, ErrorMessage = "La quantité doit être positive ou nulle.")]
         public int Quantity { get; set; }
         public int? CategoryId { get; set; }
 

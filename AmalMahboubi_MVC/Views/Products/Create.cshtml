@@ -1,8 +1,9 @@
-﻿@model AmalMahboubi_MVC.Models.Product
+@model AmalMahboubi_MVC.Models.Product
 
 <h2>Ajouter un produit</h2>
 
 <form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
 
     <label>Nom</label>
     <input asp-for="Name" class="form-control" />
@@ -17,10 +18,10 @@
     <span asp-validation-for="CategoryId"></span>
 
     <label>Prix</label>
-    <input asp-for="Price" class="form-control" />
+    <input asp-for="Price" class="form-control" min="0" />
 
     <label>Quantité</label>
-    <input asp-for="Quantity" class="form-control" />
+    <input asp-for="Quantity" class="form-control" min="0" />
 
     <br />
 
